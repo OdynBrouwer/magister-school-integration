@@ -396,6 +396,16 @@ def test_account_messages_are_in_refresh_output(magister_refresh):
     assert "data_warnings" not in data
 
 
+def test_parent_account_without_message_privileges_is_skipped(magister_refresh):
+    """#53 — ouderaccounts krijgen OnvoldoendePrivileges op berichten_mappen."""
+    data = magister_refresh(overrides={
+        "/mappen/alle": {"fouttype": "OnvoldoendePrivileges"},
+    })
+
+    assert data["berichten"] == {}
+    assert "data_warnings" not in data
+
+
 @pytest.mark.parametrize("broken_guide", [
     {}, {"Fouttype": "OnvoldoendePrivileges"}, b"<html>Service unavailable</html>",
     {"Onderdelen": None}, {"Onderdelen": []}, {"Onderdelen": {}},

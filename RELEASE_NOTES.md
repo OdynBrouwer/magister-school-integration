@@ -1,3 +1,20 @@
+# Release v2.4.5
+
+## GitHub release text
+
+Magister School Integration v2.4.5 is een **bugfix-release** voor ouderaccounts. Magister weigert het opvragen van de berichtenmappen (`berichten/mappen/alle`) met `OnvoldoendePrivileges` wanneer het account geen berichten mag lezen — dat gebeurt vooral bij ouderaccounts. De integratie behandelde dat als een onvolledige respons en logde bij elke verversing `Incomplete Magister data (invalid collections/records per section): {'berichten_mappen':1}`. Die respons wordt nu herkend en overgeslagen: het berichtenoverzicht blijft leeg zonder waarschuwing.
+
+### Opgelost
+
+- **Onvoldoende rechten op berichtenmappen** — `_berichten_samenvatting` stopt meteen wanneer Magister `fouttype: "OnvoldoendePrivileges"` teruggeeft, in plaats van een data-warning te loggen ([#53](https://github.com/OdynBrouwer/magister-school-integration/issues/53), [#54](https://github.com/OdynBrouwer/magister-school-integration/pull/54)).
+- **Met dank aan [@bassduh](https://github.com/bassduh)** voor het melden én oplossen van dit probleem.
+
+### HACS update text
+
+Bugfix: ouderaccounts zonder berichtenrechten veroorzaken geen `Incomplete Magister data`-waarschuwingen meer. Met dank aan @bassduh.
+
+## Previous release: v2.4.4
+
 # Release v2.4.4
 
 ## GitHub release text

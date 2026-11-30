@@ -21,6 +21,10 @@ Integreer Magister schoolinformatie direct in je Home Assistant dashboard. Toon 
 - **💾 Recorder-vriendelijk** - Omvangrijke attributen automatisch uitgesloten van de recorder-historie
 - **📬 Berichten & Mededelingen** - Aantal ongelezen berichten en mededelingen, met de nieuwste als attribuut
 
+## ✨ Nieuw in v2.4.5
+
+Bugfix voor ouderaccounts: weigert Magister de berichtenmappen (`OnvoldoendePrivileges`), dan slaat de integratie het berichtenoverzicht over zonder telkens `Incomplete Magister data (... 'berichten_mappen':1)` te loggen. Met dank aan [@bassduh](https://github.com/bassduh) voor het melden én oplossen ([#53](https://github.com/OdynBrouwer/magister-school-integration/issues/53), [#54](https://github.com/OdynBrouwer/magister-school-integration/pull/54)).
+
 ## ✨ Nieuw in v2.4.4
 
 Privacy-release: `stamnummer` en `geboortedatum` worden niet langer als state-attribuut aangeboden. Die velden zijn geschrapt uit de data die de integratie opbouwt, uit de attributen van de kind-sensor, uit de kaart en uit de documentatie. Andere gebruikers van je Home Assistant kunnen ze daardoor niet meer uitlezen, en ze belanden ook niet meer in de recorder-historie.

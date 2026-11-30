@@ -143,8 +143,8 @@ def _berichten_samenvatting(mg, warnings):
 
     mappen_response = mg.req("berichten", "mappen", "alle")
 
-    # Parent accounts cannot read berichten_mappen?   
-    if mappen_response.get("fouttype") == "OnvoldoendePrivileges":
+    # Ouderaccounts mogen de berichtenmappen niet lezen; dat is geen fout.
+    if object_data(mappen_response).get("fouttype") == "OnvoldoendePrivileges":
         return None
 
     mappen = response_items(

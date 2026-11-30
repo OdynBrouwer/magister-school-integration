@@ -141,8 +141,14 @@ def _berichten_samenvatting(mg, warnings):
     if not object_data(mg.req("berichten")).get("links"):
         return None
 
+    mappen_response = mg.req("berichten", "mappen", "alle")
+
+    # Parent accounts cannot read berichten_mappen?   
+    if mappen_response.get("fouttype") == "OnvoldoendePrivileges":
+        return None
+
     mappen = response_items(
-        mg.req("berichten", "mappen", "alle"),
+        mappen_response,
         warnings,
         "berichten_mappen",
         key="items",

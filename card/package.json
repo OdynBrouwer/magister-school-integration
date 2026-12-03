@@ -1,6 +1,6 @@
 {
   "name": "magister-school-card",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Lovelace card for the Magister School Integration (bundled with the integration)",
   "author": "OdynBrouwer",
   "license": "MIT",

@@ -21,6 +21,10 @@ Integreer Magister schoolinformatie direct in je Home Assistant dashboard. Toon 
 - **💾 Recorder-vriendelijk** - Omvangrijke attributen automatisch uitgesloten van de recorder-historie
 - **📬 Berichten & Mededelingen** - Aantal ongelezen berichten en mededelingen, met de nieuwste als attribuut
 
+## ✨ Nieuw in v2.4.6b0 (beta)
+
+De kaart voorkomt overlap in Home Assistant Sections-dashboards wanneer veel widgets worden getoond. De kaart vraagt nu automatisch genoeg rijen aan voor de inhoud; bestaande instellingen voor widgethoogte blijven werken.
+
 ## ✨ Nieuw in v2.4.5
 
 Bugfix voor ouderaccounts: weigert Magister de berichtenmappen (`OnvoldoendePrivileges`), dan slaat de integratie het berichtenoverzicht over zonder telkens `Incomplete Magister data (... 'berichten_mappen':1)` te loggen. Met dank aan [@bassduh](https://github.com/bassduh) voor het melden én oplossen ([#53](https://github.com/OdynBrouwer/magister-school-integration/issues/53), [#54](https://github.com/OdynBrouwer/magister-school-integration/pull/54)).

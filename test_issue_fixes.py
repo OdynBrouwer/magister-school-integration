@@ -985,6 +985,10 @@ class TestHacsReviewFixes:
         assert "--magister-widget-height" in card
         assert "getCardSize" in card
         assert "getGridOptions" in card
+        assert (
+            "return { columns: 12, rows: 'auto', min_columns: 3, min_rows: 1 };"
+            in card
+        )
 
     def test_personal_details_are_not_exposed(self):
         """frenck's post-merge note: geen geboortedatum/stamnummer als attribuut."""

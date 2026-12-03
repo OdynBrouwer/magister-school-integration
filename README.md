@@ -21,9 +21,9 @@ Integreer Magister schoolinformatie direct in je Home Assistant dashboard. Toon 
 - **💾 Recorder-vriendelijk** - Omvangrijke attributen automatisch uitgesloten van de recorder-historie
 - **📬 Berichten & Mededelingen** - Aantal ongelezen berichten en mededelingen, met de nieuwste als attribuut
 
-## ✨ Nieuw in v2.4.6b0 (beta)
+## ✨ Nieuw in v2.4.6
 
-De kaart voorkomt overlap in Home Assistant Sections-dashboards wanneer veel widgets worden getoond. De kaart vraagt nu automatisch genoeg rijen aan voor de inhoud; bestaande instellingen voor widgethoogte blijven werken.
+De kaart voorkomt overlap in Home Assistant Sections-dashboards wanneer veel widgets worden getoond. De kaart vraagt automatisch genoeg rijen aan voor de inhoud; bestaande instellingen voor widgethoogte blijven werken. Deze fix is eerst getest in bèta v2.4.6b0.
 
 ## ✨ Nieuw in v2.4.5
 

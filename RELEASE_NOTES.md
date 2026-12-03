@@ -1,8 +1,8 @@
-# Release v2.4.6b0 (beta)
+# Release v2.4.6
 
 ## GitHub release text
 
-Magister School Integration v2.4.6b0 is een **bètaversie** met een fix voor overlappende kaarten in Home Assistant Sections-dashboards. De kaart reserveerde standaard een vaste hoogte van acht rijen, ook wanneer de kaartinhoud veel hoger was. De kaart vraagt nu automatisch genoeg rijen aan op basis van de inhoud. De instellingen voor de interne widgethoogte blijven ongewijzigd.
+Magister School Integration v2.4.6 is een **stabiele release** met een fix voor overlappende kaarten in Home Assistant Sections-dashboards. De kaart reserveerde standaard een vaste hoogte van acht rijen, ook wanneer de kaartinhoud veel hoger was. De kaart vraagt nu automatisch genoeg rijen aan op basis van de inhoud. De instellingen voor de interne widgethoogte blijven ongewijzigd. De wijziging is eerst getest in bèta v2.4.6b0.
 
 ### Opgelost
 
@@ -11,7 +11,7 @@ Magister School Integration v2.4.6b0 is een **bètaversie** met een fix voor ove
 
 ### HACS update text
 
-Bèta: voorkomt dat een Magister-kaart met veel widgets overlapt met de volgende kaart in een Home Assistant Sections-dashboard.
+Stabiele fix: voorkomt dat een Magister-kaart met veel widgets overlapt met de volgende kaart in een Home Assistant Sections-dashboard.
 
 ## Previous release: v2.4.5
 

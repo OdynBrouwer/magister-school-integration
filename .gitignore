@@ -35,3 +35,7 @@ CLAUDE.md
 # Artefacten van de AI-assistent (lokale herinneringen/logs)
 .github/copilot-memories.jsonl
 .flowbaby/
+
+# Lokale ontwikkeltests en hulpmiddelen, niet voor HACS/Home Assistant
+/test_*.py
+/tools/

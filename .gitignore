@@ -34,3 +34,4 @@ NEXT_SESSION.md
 CLAUDE.md
 # Artefacten van de AI-assistent (lokale herinneringen/logs)
 .github/copilot-memories.jsonl
+.flowbaby/

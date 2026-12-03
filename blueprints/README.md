@@ -180,21 +180,6 @@ packages/
 └── magister_helpers.yaml        (optioneel)
 ```
 
-## Changelog
-
-**1.1.0**
-- Nieuwe blueprint `magister_berichten.yaml`: melding bij een nieuw bericht of
-  een nieuwe mededeling, met onderwerp en afzender.
-- Twee extra helpers in het optionele package (`magister_berichten`,
-  `magister_mededelingen`).
-- Alle bestaande invoervelden gecontroleerd tegen de werkelijke
-  sensor-attributen en item-velden van de integratie; geen wijzigingen nodig.
-
-**1.0.0**
-- Eerste versie: 5 gebeurtenis-meldingen + dagelijks overzicht.
-- Optionele hoofdschakelaar en per-type schakelaars.
-- Dedupe op identiteit per meldingstype; geen meldingen na een herstart.
-
 ## Licentie
 
 Vrij te gebruiken en aan te passen. Naamsvermelding niet verplicht, wel netjes.

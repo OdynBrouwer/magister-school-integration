@@ -1,6 +1,6 @@
 {
   "name": "magister-school-card",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Lovelace card for the Magister School Integration (bundled with the integration)",
   "author": "OdynBrouwer",
   "license": "MIT",
@@ -15,7 +15,7 @@
   ],
   "scripts": {
     "build": "rollup -c",
-    "check": "node --check magister-school-card.js",
+    "check": "node --check src/magister-school-card.js",
     "test": "node --test"
   },
   "dependencies": {

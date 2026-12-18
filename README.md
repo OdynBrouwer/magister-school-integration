@@ -17,6 +17,7 @@ Integreer Magister schoolinformatie direct in je Home Assistant dashboard. Toon 
 - **🚫 Lesuitval** - Vervallen lessen verschijnen ook bij de roosterwijzigingen
 - **💾 Recorder-vriendelijk** - Omvangrijke attributen automatisch uitgesloten van de recorder-historie
 - **📬 Berichten & Mededelingen** - Aantal ongelezen berichten en mededelingen, met de nieuwste als attribuut
+- **▶️ Huidige les** - De kaart markeert de les die nu bezig is en scrolt automatisch naar de huidige of volgende les
 
 ## 📚 Versiegeschiedenis
 

@@ -1,3 +1,35 @@
+# Release v2.5.0b0 (beta)
+
+## GitHub release text
+
+Magister School Integration v2.5.0b0 is een **bètaversie** met een fix voor inloggen na een wijziging bij Magister op 18 december 2026, en met automatisch scrollen naar de huidige les in de kaart. Mijn excuses voor de late reactie — ik was druk en op vakantie tot 2 januari.
+
+Magister gebruikt sinds 18 december 2026 een nieuw formaat voor het `account-*.js`-bestand, waarin de delen van de authcode in losse variabelen staan. De integratie herkent nu zowel het oude als het nieuwe formaat. Wordt de authcode niet gevonden of door Magister afgekeurd (`AuthCodeValidation`), dan stopt de integratie met een duidelijke protocolfout in plaats van opnieuw om inloggegevens te vragen; echte onjuiste inloggegevens geven nog steeds de normale re-authenticatiemelding.
+
+### Nieuw
+
+- **Huidige les in de kaart** — de kaart markeert de les die nu bezig is met een "▶ Nu bezig"-label en groene markering en scrolt de roosterlijst automatisch naar die les zodra de widget zichtbaar wordt. Is er geen les bezig, dan kiest de kaart de volgende niet-vervallen afspraak van vandaag ([#55](https://github.com/OdynBrouwer/magister-school-integration/pull/55)).
+- De kaartpakketversie is bijgewerkt naar `1.8.0`.
+
+### Opgelost
+
+- **Inloggen faalde sinds 18 december 2026** — ondersteuning voor het nieuwe `account-*.js`-formaat naast het bestaande formaat ([#56](https://github.com/OdynBrouwer/magister-school-integration/issues/56), [#57](https://github.com/OdynBrouwer/magister-school-integration/pull/57)).
+- **`AuthCodeValidation` vraagt niet langer om nieuwe inloggegevens** — een ontbrekende of afgekeurde authcode wordt behandeld als protocolfout (exitcode 78) in plaats van als wachtwoordfout ([#58](https://github.com/OdynBrouwer/magister-school-integration/issues/58), [#57](https://github.com/OdynBrouwer/magister-school-integration/pull/57)).
+- **Configuratieformulier** toont nu de foutmelding `cannot_connect` bij een verbindingsfout tijdens het toevoegen van de integratie.
+- **`npm run check`** in de kaartmap controleert nu het bronbestand `src/magister-school-card.js`.
+
+### Met dank aan
+
+- [@nsteenbeek](https://github.com/nsteenbeek) voor het uitzoeken, fixen en testen van de login-problemen en voor het toevoegen van de huidige-les-functie ([#55](https://github.com/OdynBrouwer/magister-school-integration/pull/55), [#57](https://github.com/OdynBrouwer/magister-school-integration/pull/57)).
+- [@arnoutvandervorst](https://github.com/arnoutvandervorst), [@MattieGit](https://github.com/MattieGit) en [@Thiske](https://github.com/Thiske) voor het melden en bevestigen van de login-fix ([#56](https://github.com/OdynBrouwer/magister-school-integration/issues/56)).
+- [@Niek](https://github.com/Niek) voor het aandragen van de protocolfout-aanpak ([#58](https://github.com/OdynBrouwer/magister-school-integration/issues/58)).
+
+### HACS update text
+
+Bèta: fix voor inloggen met het nieuwe Magister `account.js`-formaat (sinds 18 december 2026) en automatisch scrollen naar de huidige les in de kaart. Met dank aan @nsteenbeek, @arnoutvandervorst en @Niek.
+
+## Previous release: v2.4.6
+
 # Release v2.4.6
 
 ## GitHub release text

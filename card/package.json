@@ -15,7 +15,8 @@
   ],
   "scripts": {
     "build": "rollup -c",
-    "check": "node --check magister-school-card.js"
+    "check": "node --check magister-school-card.js",
+    "test": "node --test"
   },
   "dependencies": {
     "lit": "2.6.1"

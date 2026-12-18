@@ -72,6 +72,8 @@ class MagisterConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     errors["base"] = "invalid_auth"
                 elif str(err) == "invalid_school":
                     errors["base"] = "invalid_school"
+                elif str(err) == "cannot_connect":
+                    errors["base"] = "cannot_connect"
                 else:
                     errors["base"] = "unknown"
             except Exception as err:

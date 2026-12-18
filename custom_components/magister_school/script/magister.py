@@ -46,11 +46,16 @@ from threading import Lock
 from typing import Any
 
 EXIT_AUTH_FAILED = 77
+EXIT_AUTHCODE_FAILED = 78
 AUTH_FAILED_MARKER = "AUTHENTICATION_FAILED"
 
 # Magister answers a rejected/expired bearer token with HTTP 400 and a bare
 # JSON string instead of a JSON object. Both spellings mean: log in again.
 SESSION_EXPIRED_RESPONSES = ("securitytoken expired", "invalid operation")
+
+
+class AuthCodeExtractionError(Exception):
+    """Magister's login bundle no longer matches a supported auth-code format."""
 
 
 def object_data(value):
@@ -514,23 +519,51 @@ class Magister:
             return f"https://{self.magisterserver}/{m.group(0)}"
 
     def extract_authcode(self, js):
-        """
-        Extract the authCode from the 'account-XXXXX.js' file.
-
-        This function handles only one of the type of account.js files.
-
-        The other kind is not handled (yet), which stores the parts of the authcode
-        string in separate variables and then using those vars instead of literal strings in the 'n' Array.
-        """
+        """Extract the authCode from the account JavaScript bundle."""
         if m := re.search(r'\(\w=\["([0-9a-f",]+?)"\],\["([0-9",]+)"\]\.map', js):
             codes = m.group(1).split('","')
             idxes = [int(_) for _ in m.group(2).split('","')]
-            return "".join(codes[_] for _ in idxes)
+            if all(index < len(codes) for index in idxes):
+                return "".join(codes[index] for index in idxes)
 
-        if not getattr(self.args, "json", False):  # Alleen printen in niet-JSON modus
-            print("Did not find encoded authcode, using default!")
+        identifier = r'[A-Za-z_$][\w$]*'
+        quoted_index = r"""(?:`[0-9]+`|"[0-9]+"|'[0-9]+')"""
+        pattern = (
+            rf'let\s+(?P<array>{identifier})=\[(?P<names>{identifier}(?:,{identifier})*)\];'
+            rf'return\[(?P<indices>{quoted_index}(?:,{quoted_index})*)\]'
+            rf'\.map\((?P<arg>{identifier})=>(?P=array)\[parseInt\((?P=arg)\)\|\|0\]\)'
+            r"""\.join\((?P<quote>[`"'])(?P=quote)\)"""
+        )
+        for match in re.finditer(pattern, js):
+            names = match.group("names").split(",")
+            indices = [int(value) for value in re.findall(r'\d+', match.group("indices"))]
+            if any(index >= len(names) for index in indices):
+                continue
+            parts = []
+            for index in indices:
+                name = re.escape(names[index])
+                values = {
+                    assignment.group("value")
+                    for assignment in re.finditer(
+                        rf"""(?<![\w$.]){name}\s*=\s*(?P<quote>[`"'])"""
+                        r"""(?P<value>[0-9a-f]+)(?P=quote)""",
+                        js,
+                    )
+                }
+                if len(values) != 1:
+                    break
+                parts.append(values.pop())
+            else:
+                return "".join(parts)
 
-        return self.args.authcode
+        override = getattr(self.args, "authcode", None)
+        if override and override != "00000000000000000000000000000000":
+            print("Could not extract Magister auth code; using configured override", file=sys.stderr)
+            return override
+        raise AuthCodeExtractionError(
+            "Could not extract Magister auth code from login bundle; "
+            "the integration may need an update"
+        )
 
     def extract_oidc_config(self, js):
         """
@@ -1445,6 +1478,9 @@ def main():
 if __name__ == '__main__':
     try:
         main()
+    except AuthCodeExtractionError as err:
+        print(str(err), file=sys.stderr)
+        sys.exit(EXIT_AUTHCODE_FAILED)
     except TimeoutError as err:
         print(str(err), file=sys.stderr)
         sys.exit(75)

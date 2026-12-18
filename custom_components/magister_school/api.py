@@ -6,7 +6,7 @@ import re
 import time
 from pathlib import Path
 
-from .const import AUTH_FAILED_MARKER, EXIT_AUTH_FAILED
+from .const import AUTH_FAILED_MARKER, EXIT_AUTHCODE_FAILED, EXIT_AUTH_FAILED
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,6 +45,9 @@ class AuthenticationRequired(Exception):
 
 class MagisterUnavailable(Exception):
     """Raised when Magister temporarily reports HTTP 502, 503 or 504."""
+
+class MagisterProtocolError(Exception):
+    """Raised when Magister's login protocol is not supported."""
 
 class MagisterAPI:
     def __init__(self, school, user, password, totp_secret: str | None = None, days_back: int = 0, days_forward: int = 14, history_file: str | None = None):
@@ -91,6 +94,10 @@ class MagisterAPI:
                 error = "Magister script timed out after 90 seconds"
             except subprocess.CalledProcessError as err:
                 stderr = (err.stderr or "").strip()
+                if err.returncode == EXIT_AUTHCODE_FAILED:
+                    raise MagisterProtocolError(
+                        stderr or "Could not extract Magister auth code from login bundle"
+                    ) from None
                 if (
                     err.returncode == EXIT_AUTH_FAILED
                     or AUTH_FAILED_MARKER in stderr

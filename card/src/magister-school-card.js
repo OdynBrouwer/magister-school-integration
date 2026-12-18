@@ -1,4 +1,5 @@
 import { LitElement, html, css } from 'lit';
+import { ref } from 'lit/directives/ref.js';
 
 class MagisterSchoolCard extends LitElement {
   static properties = {
@@ -308,6 +309,24 @@ class MagisterSchoolCard extends LitElement {
       background: var(--secondary-background-color);
     }
 
+    /* Huidige les */
+    .afspraak-item.les-nu {
+      border-left-color: var(--success-color, #2e7d32);
+      background: rgba(46, 125, 50, 0.15);
+    }
+
+    .afspraak-item.les-nu .nu-label {
+      display: inline-flex;
+      align-items: center;
+      background: var(--success-color, #2e7d32);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.78em;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
     /* Uitval styling */
     .afspraak-item.uitval {
       border-left-color: var(--error-color, #f44336);
@@ -464,6 +483,16 @@ class MagisterSchoolCard extends LitElement {
     this._data = null;
     this._kindNaam = '';
     this._layout = 'grid-auto';
+    this._roosterRefs = Object.fromEntries(
+      ['vandaag', 'meta', 'morgen', 'wijzigingen'].map(naam => {
+        let content;
+        return [naam, element => {
+          if (content && this._huidigeLesObserver) this._huidigeLesObserver.unobserve(content);
+          content = element;
+          if (content && this._huidigeLesObserver) this._huidigeLesObserver.observe(content);
+        }];
+      })
+    );
   }
 
   setConfig(config) {
@@ -488,8 +517,57 @@ class MagisterSchoolCard extends LitElement {
   }
 
   connectedCallback() {
+    const observer = new IntersectionObserver((entries) => {
+      if (this._huidigeLesObserver !== observer || !this.isConnected) return;
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting || !entry.target.isConnected) return;
+        observer.unobserve(entry.target);
+        this._scrollNaarHuidigeLes(entry.target);
+      });
+    });
+    this._huidigeLesObserver = observer;
     super.connectedCallback();
     this._fetchData();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this._huidigeLesObserver) {
+      this._huidigeLesObserver.disconnect();
+      this._huidigeLesObserver = null;
+    }
+  }
+
+  _parseTijd(dateStr) {
+    if (!dateStr) return null;
+    const date = new Date(dateStr.replace(' ', 'T'));
+    return isNaN(date.getTime()) ? null : date;
+  }
+
+  /** True als de afspraak op dit moment bezig is (en niet vervallen of hele dag). */
+  _isHuidigeLes(afspraak) {
+    if (!afspraak || afspraak.is_uitval || afspraak.duurt_hele_dag) return false;
+    const start = this._parseTijd(afspraak.start);
+    const einde = this._parseTijd(afspraak.einde);
+    if (!start || !einde) return false;
+    const nu = new Date();
+    return start <= nu && nu < einde;
+  }
+
+  _scrollNaarHuidigeLes(content) {
+    if (!this.isConnected) return;
+    const vandaag = this._getVandaag();
+    const nu = new Date();
+    const items = [...content.querySelectorAll('.afspraak-item[data-start]')];
+    const doel = items.find(item => item.classList.contains('les-nu')) ||
+      items.find(item => {
+        if (item.classList.contains('uitval')) return false;
+        const start = this._parseTijd(item.dataset.start);
+        return start && this._getLocaleDateStr(item.dataset.start) === vandaag && start > nu;
+      });
+    if (!doel) return;
+    const delta = doel.getBoundingClientRect().top - content.getBoundingClientRect().top;
+    content.scrollTo({ top: content.scrollTop + delta - 4, behavior: 'auto' });
   }
 
   getCardSize() {
@@ -731,8 +809,11 @@ class MagisterSchoolCard extends LitElement {
     const isUitval = afspraak.is_uitval === true;
     const isGewijzigd = !isUitval && afspraak.was_afwijkend === true;
     const isBoeking = this._isBoeking(afspraak);
+    const isHuidig = this._isHuidigeLes(afspraak);
     return html`
-      <div class="afspraak-item ${isUitval ? 'uitval' : ''} ${isGewijzigd ? 'gewijzigd' : ''} ${isBoeking ? 'boeking' : ''}">
+      <div class="afspraak-item ${isUitval ? 'uitval' : ''} ${isGewijzigd ? 'gewijzigd' : ''} ${isBoeking ? 'boeking' : ''} ${isHuidig ? 'les-nu' : ''}"
+           data-start=${afspraak.start || ''}>
+        ${isHuidig ? html`<div class="nu-label">▶ Nu bezig</div>` : ''}
         ${isUitval ? html`<div class="uitval-label">🚫 Vervallen</div>` : ''}
         ${isGewijzigd ? html`<div class="uitval-label">🔄 Gewijzigd</div>` : ''}
         <div class="les-tijd">
@@ -749,6 +830,14 @@ class MagisterSchoolCard extends LitElement {
     `;
   }
 
+  _renderRoosterInhoud(afspraken, naam, leeg) {
+    if (!afspraken.length) {
+      return html`<div class="widget-content"><div class="empty-state">${leeg}</div></div>`;
+    }
+    const inhoud = afspraken.map(afspraak => this._renderAfspraakItem(afspraak));
+    return html`<div class="widget-content" ${ref(this._roosterRefs[naam])}>${inhoud}</div>`;
+  }
+
   _renderRoosterWidget() {
     const afspraken = this._visibleAfspraken(this._data.afspraken || []);
     const vandaag = this._getVandaag();
@@ -762,12 +851,7 @@ class MagisterSchoolCard extends LitElement {
           <h3 class="widget-title">📅 Rooster Vandaag</h3>
           <span class="widget-icon">${afsprakenVandaag.length}</span>
         </div>
-        <div class="widget-content">
-          ${afsprakenVandaag.length > 0 ? 
-            afsprakenVandaag.map(afspraak => this._renderAfspraakItem(afspraak)) : 
-            html`<div class="empty-state">Geen lessen vandaag 🎉</div>`
-          }
-        </div>
+        ${this._renderRoosterInhoud(afsprakenVandaag, 'vandaag', 'Geen lessen vandaag 🎉')}
       </div>
     `;
   }
@@ -810,12 +894,7 @@ class MagisterSchoolCard extends LitElement {
           <h3 class="widget-title">${titel}</h3>
           <span class="widget-icon">${afsprakenFiltered.length}</span>
         </div>
-        <div class="widget-content">
-          ${afsprakenFiltered.length > 0 ?
-            afsprakenFiltered.map(afspraak => this._renderAfspraakItem(afspraak)) :
-            html`<div class="empty-state">Geen lessen gevonden 🎉</div>`
-          }
-        </div>
+        ${this._renderRoosterInhoud(afsprakenFiltered, 'meta', 'Geen lessen gevonden 🎉')}
       </div>
     `;
   }
@@ -833,12 +912,7 @@ class MagisterSchoolCard extends LitElement {
           <h3 class="widget-title">📅 Rooster Morgen</h3>
           <span class="widget-icon">${afsprakenMorgen.length}</span>
         </div>
-        <div class="widget-content">
-          ${afsprakenMorgen.length > 0 ?
-            afsprakenMorgen.map(afspraak => this._renderAfspraakItem(afspraak)) :
-            html`<div class="empty-state">Geen lessen morgen 🎉</div>`
-          }
-        </div>
+        ${this._renderRoosterInhoud(afsprakenMorgen, 'morgen', 'Geen lessen morgen 🎉')}
       </div>
     `;
   }
@@ -1055,12 +1129,7 @@ class MagisterSchoolCard extends LitElement {
           <h3 class="widget-title">🔄 Roosterwijzigingen</h3>
           <span class="widget-icon">${wijzigingen.length}</span>
         </div>
-        <div class="widget-content">
-          ${wijzigingen.length > 0 ? 
-            wijzigingen.slice(-3).map(wijziging => this._renderAfspraakItem(wijziging)) : 
-            html`<div class="empty-state">Geen wijzigingen</div>`
-          }
-        </div>
+        ${this._renderRoosterInhoud(wijzigingen.slice(-3), 'wijzigingen', 'Geen wijzigingen')}
       </div>
     `;
   }

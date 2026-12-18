@@ -102,3 +102,9 @@ npm run build
 
 De build schrijft de kaart naar
 `../custom_components/magister_school/www/magister-school-card.js`.
+
+De huidige les wordt automatisch gemarkeerd en de roosterlijst wordt ernaartoe
+gescrold wanneer de widget zichtbaar wordt. Is er geen les bezig, dan kiest de
+kaart de volgende afspraak van vandaag. De lijst kan niet verder scrollen dan
+het einde van de inhoud. Bij leswisselingen terwijl de kaart open blijft, wordt
+niet automatisch opnieuw gescrold.

@@ -1,8 +1,8 @@
-# Release v2.5.0b0 (beta)
+# Release v2.5.0
 
 ## GitHub release text
 
-Magister School Integration v2.5.0b0 is een **bètaversie** met een fix voor inloggen na een wijziging bij Magister op 18 december 2026, en met automatisch scrollen naar de huidige les in de kaart. Mijn excuses voor de late reactie — ik was druk en op vakantie tot 2 januari.
+Magister School Integration v2.5.0 is een **stabiele release** met een fix voor inloggen na een wijziging bij Magister op 18 december 2026, en met automatisch scrollen naar de huidige les in de kaart. De wijziging is eerst getest in bèta v2.5.0b0. Mijn excuses voor de late reactie — ik was druk en op vakantie tot 2 januari.
 
 Magister gebruikt sinds 18 december 2026 een nieuw formaat voor het `account-*.js`-bestand, waarin de delen van de authcode in losse variabelen staan. De integratie herkent nu zowel het oude als het nieuwe formaat. Wordt de authcode niet gevonden of door Magister afgekeurd (`AuthCodeValidation`), dan stopt de integratie met een duidelijke protocolfout in plaats van opnieuw om inloggegevens te vragen; echte onjuiste inloggegevens geven nog steeds de normale re-authenticatiemelding.
 
@@ -26,7 +26,7 @@ Magister gebruikt sinds 18 december 2026 een nieuw formaat voor het `account-*.j
 
 ### HACS update text
 
-Bèta: fix voor inloggen met het nieuwe Magister `account.js`-formaat (sinds 18 december 2026) en automatisch scrollen naar de huidige les in de kaart. Met dank aan @nsteenbeek, @arnoutvandervorst en @Niek.
+Stabiele release: fix voor inloggen met het nieuwe Magister `account-*.js`-formaat (sinds 18 december 2026) en automatisch scrollen naar de huidige les in de kaart. Met dank aan @nsteenbeek, @arnoutvandervorst en @Niek.
 
 ## Previous release: v2.4.6
 

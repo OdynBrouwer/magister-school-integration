@@ -4,6 +4,7 @@ import importlib.util
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import types
 import unittest
 from unittest.mock import Mock, patch
@@ -131,6 +132,75 @@ class AuthCodeTests(unittest.TestCase):
         with self.assertRaises(magister.AuthCodeExtractionError):
             self.client.login("username", "password")
         self.assertEqual(self.client.httpreq.call_count, 3)
+
+    def test_authcode_rejection_stops_before_next_challenge(self):
+        for responses, expected_endpoint in (
+            ([{"error": "AuthCodeValidation"}], "/challenges/current"),
+            ([{"action": "username"}, {"error": "AuthCodeValidation"}], "/challenges/username"),
+        ):
+            with self.subTest(endpoint=expected_endpoint):
+                self.client.args.verbose = False
+                self.client.magisterserver = "accounts.example.test"
+                self.client.schoolserver = "school.example.test"
+                self.client.logprint = Mock()
+                self.client.extractxsrf = Mock(return_value="xsrf")
+                self.client.httpredirurl = Mock(return_value=(
+                    "https://accounts.example.test/login?sessionId=session&returnUrl=return",
+                    b"js/account-test.js",
+                ))
+                self.client.httpreq = Mock(side_effect=[
+                    {"authorization_endpoint": "https://accounts.example.test/authorize"},
+                    b"client_id: 'id'\nredirect_uri: 'uri'\nresponse_type: 'code'\nacr_values: 'value'",
+                    b'(n=["aaaa"],["0"].map',
+                    *responses,
+                ])
+                with self.assertRaisesRegex(magister.AuthCodeError, "rejected the login auth code"):
+                    self.client.login("username", "password")
+                self.assertEqual(self.client.httpreq.call_count, 3 + len(responses))
+                self.assertTrue(self.client.httpreq.call_args.args[0].endswith(expected_endpoint))
+
+    def test_invalid_credentials_still_return_authentication_failure(self):
+        self.client.args.verbose = False
+        self.client.magisterserver = "accounts.example.test"
+        self.client.schoolserver = "school.example.test"
+        self.client.logprint = Mock()
+        self.client.extractxsrf = Mock(return_value="xsrf")
+        self.client.httpredirurl = Mock(return_value=(
+            "https://accounts.example.test/login?sessionId=session&returnUrl=return",
+            b"js/account-test.js",
+        ))
+        for responses in (
+            [{"action": "username"}, {"error": "InvalidCredentials"}],
+            [{"action": "username"}, {"action": "password"}, {"error": "InvalidCredentials"}],
+        ):
+            with self.subTest(responses=responses):
+                self.client.httpreq = Mock(side_effect=[
+                    {"authorization_endpoint": "https://accounts.example.test/authorize"},
+                    b"client_id: 'id'\nredirect_uri: 'uri'\nresponse_type: 'code'\nacr_values: 'value'",
+                    b'(n=["aaaa"],["0"].map',
+                    *responses,
+                ])
+                self.assertFalse(self.client.login("username", "bad-password"))
+
+    def test_cli_distinguishes_authcode_rejection_from_credential_failure(self):
+        for outcome, expected_code, marker in (
+            (magister.AuthCodeError("Magister rejected the login auth code"), 78, False),
+            (False, 77, True),
+        ):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as temp_dir:
+                args = ["magister.py", "--json"]
+                with patch.object(sys, "argv", args), patch.object(sys, "stderr") as stderr, \
+                        patch.object(Path, "home", return_value=Path(temp_dir)):
+                    with patch.object(magister, "Magister") as client_class:
+                        if isinstance(outcome, Exception):
+                            client_class.return_value.login.side_effect = outcome
+                        else:
+                            client_class.return_value.login.return_value = outcome
+                        with self.assertRaises(SystemExit) as result:
+                            magister.cli()
+                self.assertEqual(result.exception.code, expected_code)
+                output = "".join(call.args[0] for call in stderr.write.call_args_list)
+                self.assertEqual(magister.AUTH_FAILED_MARKER in output, marker)
 
 
 if __name__ == "__main__":

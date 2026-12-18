@@ -54,7 +54,11 @@ AUTH_FAILED_MARKER = "AUTHENTICATION_FAILED"
 SESSION_EXPIRED_RESPONSES = ("securitytoken expired", "invalid operation")
 
 
-class AuthCodeExtractionError(Exception):
+class AuthCodeError(Exception):
+    """Magister's login auth code is unavailable or rejected."""
+
+
+class AuthCodeExtractionError(AuthCodeError):
     """Magister's login bundle no longer matches a supported auth-code format."""
 
 
@@ -645,7 +649,15 @@ class Magister:
             returnUrl= sessioninfo["returnUrl"][0],
             authCode= authcode,
         )
+
+        def check_authcode(response):
+            if isinstance(response, dict) and response.get("error") == "AuthCodeValidation":
+                raise AuthCodeError(
+                    "Magister rejected the login auth code; the integration may need an update"
+                )
+
         r = self.httpreq(f"https://{self.magisterserver}/challenges/current", json.dumps(d))
+        check_authcode(r)
 
         def skip_fido_promo(r):
             """Skip Magister's passkey promo ("pairfidopromo").
@@ -732,6 +744,7 @@ class Magister:
 
         self.logprint("\n---- username ----")
         r = self.httpreq(f"https://{self.magisterserver}/challenges/username", json.dumps(d))
+        check_authcode(r)
         if r.get('error'):
             if not getattr(self.args, "json", False):
                 print("ERROR '%s'" % r['error'])
@@ -1474,11 +1487,10 @@ def main():
 
     print(json.dumps(output_data, ensure_ascii=False, separators=(',', ':')))
 
-# Entry point
-if __name__ == '__main__':
+def cli():
     try:
         main()
-    except AuthCodeExtractionError as err:
+    except AuthCodeError as err:
         print(str(err), file=sys.stderr)
         sys.exit(EXIT_AUTHCODE_FAILED)
     except TimeoutError as err:
@@ -1503,3 +1515,7 @@ if __name__ == '__main__':
             pass
         print(f"FOUT IN MAGISTER SCRIPT: {detail}", file=sys.stderr)
         sys.exit(1)
+
+
+if __name__ == '__main__':
+    cli()
